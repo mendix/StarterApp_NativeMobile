@@ -33,8 +33,6 @@ export async function TakePicture(picture, pictureSource, pictureQuality, maximu
     if (pictureQuality === "custom" && !maximumHeight && !maximumWidth) {
         return Promise.reject(new Error("Picture quality is set to 'Custom', but no maximum width or height was provided"));
     }
-    // V3 dropped the feature of providing an action sheet so users can decide on which action to take, camera or library.
-    // react-native-image-picker v7.2.3 is always v4+ (no legacy action sheet API)
     try {
         const uri = await takePicture();
         if (!uri) {

@@ -79,6 +79,7 @@ export async function GetCurrentLocationMinimumAccuracy(timeout, maximumAge, hig
                 }
             }
         }
+        // Web reports numeric W3C codes; nitro-geolocation 2.x reports string codes.
         function onError(error) {
             clearTimeout(timeoutId);
             clearWatch();

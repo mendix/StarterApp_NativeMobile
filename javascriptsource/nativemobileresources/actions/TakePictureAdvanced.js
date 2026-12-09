@@ -33,28 +33,26 @@ export async function TakePictureAdvanced(picture, pictureSource, pictureQuality
     if (pictureQuality === "custom" && !maximumHeight && !maximumWidth) {
         return Promise.reject(new Error("Picture quality is set to 'Custom', but no maximum width or height was provided"));
     }
-    // V3 dropped the feature of providing an action sheet so users can decide on which action to take, camera or library.
-    // react-native-image-picker v7.2.3 is always v4+ (no legacy action sheet API)
     const resultObject = await createMxObject("NativeMobileResources.ImageMetaData");
     try {
         const response = await takePicture();
         if (!response || !response.assets || !response.assets[0] || !response.assets[0].uri) {
             return Promise.resolve(resultObject);
         }
-        const asset = response.assets[0];
-        const uri = response.assets[0].uri;
-        const pictureTaken = await storeFile(picture, uri);
+        const responseAssets = response.assets[0];
+        const responseUri = response.assets[0].uri;
+        const pictureTaken = await storeFile(picture, responseUri);
         resultObject.set("PictureTaken", pictureTaken);
-        resultObject.set("URI", uri);
+        resultObject.set("URI", responseUri);
         // Note: V4 asset doesn't include isVertical
-        resultObject.set("Width", asset.width);
-        resultObject.set("Height", asset.height);
-        resultObject.set("FileName", asset.fileName
-            ? asset.fileName
+        resultObject.set("Width", responseAssets.width);
+        resultObject.set("Height", responseAssets.height);
+        resultObject.set("FileName", responseAssets.fileName
+            ? responseAssets.fileName
             : // eslint-disable-next-line no-useless-escape
-                /[^\/]*$/.exec(uri)[0]);
-        resultObject.set("FileSize", asset.fileSize);
-        resultObject.set("FileType", asset.type);
+                /[^\/]*$/.exec(responseUri)[0]);
+        resultObject.set("FileSize", responseAssets.fileSize);
+        resultObject.set("FileType", responseAssets.type);
         return Promise.resolve(resultObject);
     }
     catch (error) {
